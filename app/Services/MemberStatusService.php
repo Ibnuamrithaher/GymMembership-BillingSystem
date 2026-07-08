@@ -25,12 +25,14 @@ class MemberStatusService
             ->where('subscription_end_date', '<', $dateString)
             ->get();
 
-        $count = 0;
-        foreach ($membersToSuspend as $member) {
-            $member->update(['status' => 'suspend']);
-            $count++;
+        $count = $membersToSuspend->count();
+
+        if ($count > 0) {
+            Member::whereIn('id', $membersToSuspend->pluck('id'))->update(['status' => 'suspend']);
             
-            Log::info("Member suspended: {$member->name} (ID: {$member->id}). End date was: {$member->subscription_end_date}");
+            foreach ($membersToSuspend as $member) {
+                Log::info("Member suspended: {$member->name} (ID: {$member->id}). End date was: {$member->subscription_end_date}");
+            }
         }
 
         return $count;
